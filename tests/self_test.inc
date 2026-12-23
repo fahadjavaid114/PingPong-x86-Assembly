@@ -8,7 +8,9 @@ failLen equ $ - failText
 
 %macro VERIFY_WORD 2
     cmp word [%1], %2
-    jne self_test_fail
+    je %%verified
+    jmp self_test_fail
+%%verified:
 %endmacro
 
 self_test:

@@ -282,10 +282,6 @@ display:
 
 	mov di, 398
 	sub di, [FieldWidth]
-    call initGame
-    jmp gameLoop
-
-initGame:
 	mov ax, [FieldWidth]
 	shl ax, 1
 	add ax, 2
@@ -376,6 +372,10 @@ invalidWidth:
     int 0x21
 	skipChecks:
     call clear
+    call initGame
+    jmp gameLoop
+
+initGame:
 	mov ax, [FieldWidth]
 	shl ax, 1
 	mov [FieldWidth], ax
@@ -417,9 +417,13 @@ nextFrame:
     call display
     mov ax, [winScore]
     cmp [score1], ax
-    jae end
+    jb .checkScore2
+    jmp end
+.checkScore2:
     cmp [score2], ax
-    jae end
+    jb .keepPlaying
+    jmp end
+.keepPlaying:
     jmp gameLoop
 pausedFrame:
     call display
