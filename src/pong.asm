@@ -13,11 +13,10 @@ score1: dw 0
 score2: dw 0
 WinText: db 'won the game', 0
 Tie: db 'A tied match', 0
-P1: db 'Player 1', 0
-P2: db 'Player 2', 0
-PT1: db 'Name of Player-1:', 0
-PT2: db 'Name of Player-2:', 0
+P1: db 'Player 1 (Right)', 0
+P2: db 'Player 2 (Left)', 0
 msg: db 'PING PONG',0
+controls: db 'W/S: left | UP/DOWN: right | SPACE: pause | ESC: quit', 0
 
 BallDelay: dw 2
 FieldWidth: dw 38
@@ -285,29 +284,7 @@ start:
 		mov ax, 0x4C00
 		int 0x21
 	skipChecks:
-	call clear
-	mov ax, 0xB800
-	mov es, ax
-	mov di, 160
-	mov ax, 0x0720
-	mov si, PT1
-	pn1:
-		lodsb
-		stosw
-		cmp al, 0
-		jnz pn1
-	push di
-	mov ax, P1
-	mov ax, 0x0720
-	mov di, 320
-	mov si, PT2
-	pn2:
-		lodsb
-		stosw
-		cmp al, 0
-		jnz pn2
-	push di
-	mov ax, P2
+    call clear
 	mov ax, [FieldWidth]
 	shl ax, 1
 	mov [FieldWidth], ax
