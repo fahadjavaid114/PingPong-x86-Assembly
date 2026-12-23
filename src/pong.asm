@@ -16,7 +16,9 @@ score2: dw 0
 ; Center rows 3..21 leave one paddle tip in each neighboring interior row.
 PADDLE_TOP_LIMIT equ 4 * 160
 PADDLE_BOTTOM_LIMIT equ 21 * 160
-WinText: db 'won the game', 0
+WinText: db ' wins the game', 0
+endPrompt: db 'Press any key to return to DOS', 0
+PauseText: db 'PAUSED - SPACE to resume, ESC to quit', 0
 Tie: db 'A tied match', 0
 P1: db 'Player 1 (Right)', 0
 P2: db 'Player 2 (Left)', 0
@@ -50,6 +52,16 @@ clear:
 
 
 
+; ES:DI = video destination, DS:SI = zero-terminated text, AH = attribute.
+printString:
+    lodsb
+    test al, al
+    jz .done
+    stosw
+    jmp printString
+.done:
+    ret
+
 displayMSG:
 call clear
 push ax
@@ -64,11 +76,7 @@ mov es,ax
 mov ah, 0x0e
 mov di, 1800
 mov si, msg
-l7:
-	lodsb
-	stosw
-	cmp al, 0
-	jnz l7
+call printString
 mov ah, 86h   
 mov cx, 0x002D
 mov dx, 0xC6C0 
@@ -296,38 +304,23 @@ display:
 	mov word[es:di+160], 0x0CDB
 	mov word[es:di-160], 0x0CDB
 
-	mov di, 3880
-	mov ax, 0x0700
-	mov si, msg
-	l1:
-		lodsb
-		stosw
-		cmp al, 0
-		jnz l1
-	mov di, 24
-	mov si, P1
-	l2:
-		lodsb
-		stosw
-		cmp al, 0
-		jnz l2
-	mov di, 84
-	mov si, P2
-	l3:
-		lodsb
-		cmp al, 0
-		jnz l3
-	sub si, P2
-	shl si, 1
-	mov di, 138
-	sub di, si
-	mov si, P2
-	l4:
-		lodsb
-		stosw
-		cmp al, 0
-		jnz l4
-	mov ax, [score1]
+	    mov di, 3844
+    mov ax, 0x0700
+    mov si, controls
+    call printString
+    mov di, 4
+    mov si, P2
+    call printString
+    mov di, 114
+    mov si, P1
+    call printString
+    cmp word [GameState], 0
+    jne .scores
+    mov di, 1780
+    mov si, PauseText
+    call printString
+.scores:
+    mov ax, [score2]
 	mov bx, 10
 	mov di, 64
 	l5:
@@ -339,8 +332,8 @@ display:
 		sub di, 2
 		cmp ax, 0
 		jnz l5
-	mov ax, [score2]
-	mov di, 94
+	mov ax, [score1]
+	mov di, 150
 	l6:
 		mov dx, 0
 		div bx
@@ -457,41 +450,35 @@ handleKey:
 quit:
     mov ax, 0x4c00
     int 0x21
-	end:
-	mov ax, 0xB800
-	mov es, ax
-	mov di, 2140
-	mov ax, 0x0700
-	mov bx, [score1]
-	mov dx, [score2]
-	cmp dx, bx
-	je w1
-		cmp bx, dx
-		jl w2
-		mov si, P1
-		jmp w3
-			w2:
-			mov si, P2
-			w3:
-				lodsb
-				stosw
-				cmp al, 0
-				jnz w3
-			mov si, WinText
-			w4:
-				lodsb
-				stosw
-				cmp al, 0
-				jnz w4
-		jmp END
-	w1:
-		mov di, 2140
-		mov si, Tie
-		w5:
-			lodsb
-			stosw
-			cmp al, 0
-			jnz w5
+end:
+    mov ax, 0xB800
+    mov es, ax
+    mov di, 2120
+    mov ax, 0x0700
+    mov bx, [score1]
+    mov dx, [score2]
+    cmp dx, bx
+    je .tie
+    cmp bx, dx
+    jl .leftWon
+    mov si, P1
+    jmp .winner
+.leftWon:
+    mov si, P2
+.winner:
+    call printString
+    mov si, WinText
+    call printString
+    jmp .prompt
+.tie:
+    mov si, Tie
+    call printString
+.prompt:
+    mov di, 2440
+    mov si, endPrompt
+    call printString
+    xor ax, ax
+    int 0x16
 	END:
 	mov ax, 0x4C00
 	int 0x21
