@@ -1,0 +1,8 @@
+/build/
+*.com
+*.exe
+*.lst
+RESULT.TXT
+DOSBox*.conf
+.DS_Store
+desktop.ini
