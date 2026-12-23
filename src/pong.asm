@@ -396,59 +396,67 @@ start:
 	add word[P1pos], ax
 	mov word[score1], 0
 	mov word[score2], 0
-	lewp:
-		mov ax, 0x0100
-		int 0x16
-		jz updateBall
-		jmp checkInputs
-		updateBall:
-		cmp word[GameState], 0
-		jnz cont
-		mov ax, 0
-		int 0x16
-		cmp ah, 0x39
-		jnz lewp
-		call changeGameState
-		cont:
-		call delay
-		call display
-        call advanceBall
-			mov ax, [winScore]
-				cmp ax, [score1]
-				je end
-				cmp ax, [score2]
-				je end
-				jmp lewp
-		checkInputs:
-			mov ax, 0
-			int 0x16
-			cmp ah, 0
-			jz endIteration
-			cmp ah, 0x48
-			jne i0
-			call upP1
-			i0:
-			cmp ah, 0x50
-			jne i1
-			call downP1
-			i1:
-			cmp ah, 0x11
-			jne i2
-			call upP2
-			i2:
-			cmp ah, 0x1F
-			jne i3
-			call downP2
-			i3:
-			cmp ah, 0x39
-			jne i4
-			call changeGameState
-			i4:
-			cmp ah, 0x01
-			je end
-			endIteration:
-			call display
-			jmp lewp
+gameLoop:
+    cmp word [GameState], 0
+    jne running
+    xor ax, ax
+    int 0x16
+    call handleKey
+    call display
+    jmp gameLoop
+running:
+    mov ah, 1
+    int 0x16
+    jz nextFrame
+    xor ax, ax
+    int 0x16
+    call handleKey
+    cmp word [GameState], 0
+    je pausedFrame
+nextFrame:
+    call delay
+    call advanceBall
+    call display
+    mov ax, [winScore]
+    cmp [score1], ax
+    jae end
+    cmp [score2], ax
+    jae end
+    jmp gameLoop
+pausedFrame:
+    call display
+    jmp gameLoop
+handleKey:
+    cmp ah, 0x01
+    je quit
+    cmp ah, 0x48
+    jne .downRight
+    call upP1
+    ret
+.downRight:
+    cmp ah, 0x50
+    jne .upLeft
+    call downP1
+    ret
+.upLeft:
+    cmp ah, 0x11
+    jne .downLeft
+    call upP2
+    ret
+.downLeft:
+    cmp ah, 0x1f
+    jne .pause
+    call downP2
+    ret
+.pause:
+    cmp ah, 0x39
+    jne .done
+    call changeGameState
+.done:
+    ret
+quit:
+    mov ax, 0x4c00
+    int 0x21
 	end:
 	mov ax, 0xB800
 	mov es, ax
