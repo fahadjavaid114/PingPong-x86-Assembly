@@ -1,7 +1,11 @@
 bits 16
 cpu 8086
 org 100h
-jmp start
+%ifdef SELF_TEST
+    jmp self_test
+%else
+    jmp start
+%endif
 
 GameState: dw 0
 BallPos: dw 0
@@ -483,3 +487,7 @@ end:
 	END:
 	mov ax, 0x4C00
 	int 0x21
+
+%ifdef SELF_TEST
+%include "tests/self_test.inc"
+%endif
