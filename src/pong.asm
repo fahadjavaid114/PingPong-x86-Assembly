@@ -7,6 +7,8 @@ GameState: dw 0
 BallPos: dw 0
 NextPos: dw 0
 BallMotion: dw 0
+BallDX: dw -1
+BallDY: dw -1
 P1pos: dw 06
 P2pos: dw 0
 score1: dw 0
@@ -118,21 +120,111 @@ downP2:
 	p2d:
 	ret
 
-upWall:
-	add word[BallMotion], 320
-	jmp nextIteration
+; Synchronize the original byte-offset velocity with signed row/column motion.
+syncMotion:
+    push ax
+    push bx
+    mov ax, [BallDY]
+    mov bx, 160
+    imul bx
+    mov bx, [BallDX]
+    shl bx, 1
+    add ax, bx
+    mov [BallMotion], ax
+    pop bx
+    pop ax
+    ret
 
-downWall:
-	add word[BallMotion], -320
-	jmp nextIteration
+resetBall:
+    mov word [BallPos], 2000
+    mov word [NextPos], 2000
+    neg word [BallDX]
+    call syncMotion
+    ret
 
-rightWall:
-	add word[BallMotion], -4
-	ret
-
-leftWall:
-	add word[BallMotion], 4
-	ret
+; Move one cell diagonally, checking walls and geometric paddle locations.
+; P1 is on the right, P2 on the left. ES:video is never used for collision.
+advanceBall:
+    push ax
+    push bx
+    push cx
+    push dx
+    push si
+    mov ax, [BallPos]
+    xor dx, dx
+    mov si, 160
+    div si
+    mov bx, ax              ; row
+    mov cx, dx
+    shr cx, 1              ; column
+    add bx, [BallDY]
+    cmp bx, 1
+    jg .checkBottom
+    neg word [BallDY]
+    add bx, 2
+.checkBottom:
+    cmp bx, 23
+    jl .moveHoriz
+    neg word [BallDY]
+    sub bx, 2
+.moveHoriz:
+    add cx, [BallDX]
+    mov ax, 78
+    sub ax, [FieldWidth]
+    shr ax, 1
+    cmp cx, ax
+    jg .checkRight
+    mov ax, [P2pos]
+    xor dx, dx
+    div si
+    sub ax, bx
+    cmp ax, -1
+    jl .leftMiss
+    cmp ax, 1
+    jg .leftMiss
+    mov word [BallDX], 1
+    add cx, 2
+    jmp .store
+.leftMiss:
+    call incScore1
+    call resetBall
+    jmp .done
+.checkRight:
+    mov ax, 80
+    add ax, [FieldWidth]
+    shr ax, 1
+    cmp cx, ax
+    jl .store
+    mov ax, [P1pos]
+    xor dx, dx
+    div si
+    sub ax, bx
+    cmp ax, -1
+    jl .rightMiss
+    cmp ax, 1
+    jg .rightMiss
+    mov word [BallDX], -1
+    sub cx, 2
+    jmp .store
+.rightMiss:
+    call incScore2
+    call resetBall
+    jmp .done
+.store:
+    mov ax, bx
+    mul si
+    shl cx, 1
+    add ax, cx
+    mov [BallPos], ax
+    mov [NextPos], ax
+    call syncMotion
+.done:
+    pop si
+    pop dx
+    pop cx
+    pop bx
+    pop ax
+    ret
 
 changeGameState:
 	not word[GameState]
@@ -293,7 +385,9 @@ start:
 	mov [FieldWidth], ax
 	mov word[BallPos], 2000
 	mov word[NextPos], 2000
-	mov word[BallMotion], -158
+	mov word [BallDX], -1
+    mov word [BallDY], -1
+    call syncMotion
 	mov word[GameState], 0xFFFF
 	mov word[P2pos], 1998
 	mov ax, [FieldWidth]
@@ -318,83 +412,8 @@ start:
 		cont:
 		call delay
 		call display
-		push ax
-		push bx
-		push dx
-		startIteration:
-			mov ax, [BallMotion]
-			add [NextPos], ax
-			mov ax, [BallMotion]
-			checkSides:
-				mov ax, 0xB800
-				mov es, ax
-				mov di, [NextPos]
-				cmp word[es:di], 0x0020
-				jnz checkWalls
-				cmp word[BallMotion], -158
-				jnz sk1
-				call incScore1
-				sk1:
-				cmp word[BallMotion], 162
-				jnz sk2
-				call incScore1
-				sk2:
-				cmp word[BallMotion], 158
-				jnz sk3
-				call incScore2
-				sk3:
-				cmp word[BallMotion], -162
-				jnz sk4
-				call incScore2
-				sk4:
-				mov word[BallPos], 2000
-				mov word[NextPos], 2000
-				mov ax, [BallMotion]
-				not ax
-				add ax, 1
-				mov word[BallMotion], ax
-			checkWalls:
-				cmp word[NextPos], 318 
-					jge checkLowWall
-					jmp upWall
-			checkLowWall:
-				cmp word[NextPos], 3680
-					jle checkPlayers
-					jmp downWall
-			checkPlayers:
-				mov ax, 0xB800
-				mov es, ax
-				mov di, [NextPos]
-				cmp word[es:di], 0x0CDB
-				jnz R1
-				call rightWall
-				jmp nextIteration
-				R1:
-				cmp word[es:di+2], 0x0CDB
-				jnz checkLeftPlr
-				call rightWall
-				jmp nextIteration
-			checkLeftPlr:
-				mov ax, 0xB800
-				mov es, ax
-				mov di, [NextPos]
-				cmp word[es:di], 0x02DB
-				jnz L1
-				call leftWall
-				jmp nextIteration
-				L1:
-				cmp word[es:di-2], 0x02DB
-				jnz nextIteration
-				call leftWall
-			nextIteration:
-				mov ax, [BallMotion]
-				add word[BallPos], ax
-				mov ax, [BallPos]
-				mov [NextPos], ax
-				pop dx
-				pop bx
-				pop ax
-				mov ax, [winScore]
+        call advanceBall
+			mov ax, [winScore]
 				cmp ax, [score1]
 				je end
 				cmp ax, [score2]
