@@ -27,7 +27,6 @@ controls: db 'W/S: left | UP/DOWN: right | SPACE: pause | ESC: quit', 0
 
 BallDelay: dw 2
 FieldWidth: dw 38
-WidthProtection: dw 1
 Ball: dw 0x0203
 winScore: dw 3
 
@@ -279,6 +278,10 @@ display:
 
 	mov di, 398
 	sub di, [FieldWidth]
+    call initGame
+    jmp gameLoop
+
+initGame:
 	mov ax, [FieldWidth]
 	shl ax, 1
 	add ax, 2
@@ -360,17 +363,13 @@ start:
     int 0x10
     call displayMSG
 
-	cmp word[WidthProtection], 1
-	jne skipChecks
-		cmp word[FieldWidth], 15
-		jge sc1
-		mov ax, 0x4C00
-		int 0x21
-		sc1:
-		cmp word[FieldWidth], 38
-		jle skipChecks
-		mov ax, 0x4C00
-		int 0x21
+    cmp word [FieldWidth], 15
+    jl invalidWidth
+    cmp word [FieldWidth], 38
+    jle skipChecks
+invalidWidth:
+    mov ax, 0x4c01
+    int 0x21
 	skipChecks:
     call clear
 	mov ax, [FieldWidth]
@@ -389,6 +388,8 @@ start:
 	add word[P1pos], ax
 	mov word[score1], 0
 	mov word[score2], 0
+    ret
+
 gameLoop:
     cmp word [GameState], 0
     jne running
