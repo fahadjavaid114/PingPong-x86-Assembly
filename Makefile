@@ -5,7 +5,7 @@ build:
 	mkdir -p build
 build/pong.com: src/pong.asm | build
 	$(NASM) -f bin -w+all -Werror -o $@ $<
-build/selftest.com: src/pong.asm tests/self_test.inc | build
+build/selftest.com: src/pong.asm tests/selftest.inc | build
 	$(NASM) -DSELF_TEST=1 -f bin -w+all -Werror -o $@ $<
 selftest: build/selftest.com
 clean:

@@ -493,5 +493,5 @@ end:
 	int 0x21
 
 %ifdef SELF_TEST
-%include "tests/self_test.inc"
+%include "tests/selftest.inc"
 %endif
