@@ -1,4 +1,6 @@
-org 100h 
+bits 16
+cpu 8086
+org 100h
 jmp start
 
 GameState: dw 0
@@ -135,15 +137,17 @@ changeGameState:
 	ret
 
 delay:
-	push ax
-	push cx
-	mov ax, 0x8600
-	mov cx, [BallDelay]
-	int 0x15
-	pop cx
-	pop ax
-	ret
-
+    push ax
+    push cx
+    push dx
+    mov ax, 0x8600
+    mov cx, [BallDelay]
+    xor dx, dx
+    int 0x15
+    pop dx
+    pop cx
+    pop ax
+    ret
 
 
 display:
@@ -262,7 +266,12 @@ display:
 	ret
 
 start:
-	call displayMSG
+    push cs
+    pop ds
+    cld
+    mov ax, 0x0003
+    int 0x10
+    call displayMSG
 
 	cmp word[WidthProtection], 1
 	jne skipChecks
