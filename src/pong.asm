@@ -11,6 +11,9 @@ P1pos: dw 06
 P2pos: dw 0
 score1: dw 0
 score2: dw 0
+; Center rows 3..21 leave one paddle tip in each neighboring interior row.
+PADDLE_TOP_LIMIT equ 4 * 160
+PADDLE_BOTTOM_LIMIT equ 21 * 160
 WinText: db 'won the game', 0
 Tie: db 'A tied match', 0
 P1: db 'Player 1 (Right)', 0
@@ -88,28 +91,28 @@ incScore2:
 	ret
 
 upP1:
-	cmp word[P1pos], 640
+	cmp word[P1pos], PADDLE_TOP_LIMIT
 	jle p1u
 	sub word[P1pos], 160
 	p1u:
 	ret
 
 upP2:
-	cmp word[P2pos], 640
+	cmp word[P2pos], PADDLE_TOP_LIMIT
 	jle p2u
 	sub word[P2pos], 160
 	p2u:
 	ret
 
 downP1:
-	cmp word[P1pos], 3360
+	cmp word[P1pos], PADDLE_BOTTOM_LIMIT
 	jge p1d
 	add word[P1pos], 160
 	p1d:
 	ret
 
 downP2:
-	cmp word[P2pos], 3360
+	cmp word[P2pos], PADDLE_BOTTOM_LIMIT
 	jge p2d
 	add word[P2pos], 160
 	p2d:
@@ -292,10 +295,10 @@ start:
 	mov word[NextPos], 2000
 	mov word[BallMotion], -158
 	mov word[GameState], 0xFFFF
-	mov word[P2pos], 558
+	mov word[P2pos], 1998
 	mov ax, [FieldWidth]
 	sub word[P2pos], ax
-	mov word[P1pos], 560
+	mov word[P1pos], 2000
 	add word[P1pos], ax
 	mov word[score1], 0
 	mov word[score2], 0
