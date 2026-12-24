@@ -1,8 +1,8 @@
 # Ping Pong — x86 Assembly
 
-A two-player retro Pong game originally developed for the Computer Organization and Assembly Language (COAL) course by **Fahad Javaid and M. Saad**. It is implemented in NASM-style 16-bit x86 assembly, targets DOS as a flat `.COM` executable, and renders the game directly to VGA-compatible text video memory.
+**Live demo:** [https://fahadjavaid114.github.io/PingPong-x86-Assembly/](https://fahadjavaid114.github.io/PingPong-x86-Assembly/)
 
-**Play online:** [Run the original assembly game in your browser](https://fahadjavaid114.github.io/PingPong-x86-Assembly/)
+A two-player retro Pong game originally developed for the Computer Organization and Assembly Language (COAL) course by **Fahad Javaid and M. Saad**. It is implemented in NASM-style 16-bit x86 assembly, targets DOS as a flat `.COM` executable, and renders the game directly to VGA-compatible text video memory.
 
 ## Features
 
@@ -38,7 +38,14 @@ Open `http://localhost:8080/`, click **Start game**, then focus the screen. Pres
 
 The pinned external emulator dependency is version 8.5.3, loaded from jsDelivr; its [upstream source and GPL-2.0 license](https://github.com/js-dos/emulators) remain available. The browser wrapper requires the emulator's JavaScript evaluation mechanism for Emscripten-generated code; its Content Security Policy restricts the allowed script and connection origins, and the main external script is integrity-checked. No music, third-party game files, account, personal data, or persistent session storage is used.
 
-## Build and run
+## Local run setup
+
+Clone the repository (or download its ZIP and open the extracted folder):
+
+```sh
+git clone https://github.com/fahadjavaid114/PingPong-x86-Assembly.git
+cd PingPong-x86-Assembly
+```
 
 You need NASM and a DOS environment or emulator such as DOSBox. This is not a native contemporary Windows executable.
 
