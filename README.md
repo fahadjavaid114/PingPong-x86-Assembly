@@ -2,6 +2,8 @@
 
 A two-player retro Pong game originally developed for the Computer Organization and Assembly Language (COAL) course by **Fahad Javaid and M. Saad**. It is implemented in NASM-style 16-bit x86 assembly, targets DOS as a flat `.COM` executable, and renders the game directly to VGA-compatible text video memory.
 
+**Play online:** [Run the original assembly game in your browser](https://fahadjavaid114.github.io/PingPong-x86-Assembly/)
+
 ## Features
 
 - Two local players, each controlling a three-cell paddle.
