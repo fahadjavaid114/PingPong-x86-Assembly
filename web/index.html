@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self'; connect-src 'self' https://cdn.jsdelivr.net; worker-src blob: 'self'; object-src 'none'; base-uri 'none'">
+  <title>Ping Pong — x86 Assembly</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/emulators@8.5.3/dist/emulators.js" integrity="sha384-LS9Ds6VKulGToDP8RTk5mQKutKOnk9y5KJ+OcrJPjWy7uIns5d8wiQn5aoQZcxOT" crossorigin="anonymous"></script>
+  <script defer src="./player.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">16-bit x86 · NASM · DOS</p>
+      <h1>Ping Pong</h1>
+      <p>Play the original two-player assembly game in a browser DOS emulator. First to three points wins.</p>
+    </header>
+    <section class="panel" aria-label="DOS game">
+      <div class="toolbar">
+        <button id="start" type="button">Start game</button>
+        <button id="restart" type="button" disabled>Restart</button>
+        <span id="status" role="status" aria-live="polite">Ready to start.</span>
+      </div>
+      <canvas id="screen" tabindex="0" width="720" height="400" aria-label="Emulated VGA screen">Your browser needs canvas support.</canvas>
+      <p class="hint">Click the game screen to focus it. Use your physical keyboard, or the buttons below. Restart starts a new match.</p>
+      <div class="controls" aria-label="Game controls">
+        <div><strong>Left player</strong><button type="button" data-key="87">W ↑</button><button type="button" data-key="83">S ↓</button></div>
+        <div><strong>Match</strong><button type="button" data-key="32">Pause / resume</button><button type="button" data-key="256">Quit</button></div>
+        <div><strong>Right player</strong><button type="button" data-key="265">↑</button><button type="button" data-key="264">↓</button></div>
+      </div>
+    </section>
+    <footer>
+      <p>Original COAL course project by Fahad Javaid and M. Saad. The JavaScript wrapper displays the compiled original program, not a recreation. No audio, login, saved data, or network play.</p>
+      <p>Emulator: <a href="https://js-dos.com/emulators.html">js-dos emulators 8.5.3</a>, <a href="https://github.com/js-dos/emulators">source and GPL-2.0 license</a>. Bundles are loaded locally; pinned emulator assets are provided by jsDelivr.</p>
+    </footer>
+  </main>
+</body>
+</html>

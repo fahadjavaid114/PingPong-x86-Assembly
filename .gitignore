@@ -6,3 +6,6 @@ RESULT.TXT
 DOSBox*.conf
 .DS_Store
 desktop.ini
+
+/web/pong.jsdos
+__pycache__/

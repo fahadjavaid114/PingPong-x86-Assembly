@@ -21,6 +21,21 @@ A two-player retro Pong game originally developed for the Computer Organization 
 
 After a player wins, the result remains visible until a key is pressed.
 
+## Browser edition
+
+The static browser edition runs the **same 16-bit assembly source** in DOSBox through the [js-dos emulators API](https://js-dos.com/emulators.html). The JavaScript wrapper displays the emulator's VGA framebuffer and sends the original keyboard events. It is not a rewritten JavaScript game. Both players share a keyboard or the on-screen controls. No audio or network play is included.
+
+Build and serve it locally with NASM 2.16+ and Python 3:
+
+```sh
+python web/build_bundle.py
+python -m http.server 8080 --directory web
+```
+
+Open `http://localhost:8080/`, click **Start game**, then focus the screen. Press Escape or click Quit to end the session. Restart begins a new match. The generated `web/pong.jsdos` archive contains only the compiled PONG.COM and a DOSBox configuration. For GitHub Pages, publish the three website files and generated bundle on a static branch; source remains on `main`.
+
+The pinned external emulator dependency is version 8.5.3, loaded from jsDelivr; its [upstream source and GPL-2.0 license](https://github.com/js-dos/emulators) remain available. The browser wrapper requires the emulator's JavaScript evaluation mechanism for Emscripten-generated code; its Content Security Policy restricts the allowed script and connection origins, and the main external script is integrity-checked. No music, third-party game files, account, personal data, or persistent session storage is used.
+
 ## Build and run
 
 You need NASM and a DOS environment or emulator such as DOSBox. This is not a native contemporary Windows executable.
